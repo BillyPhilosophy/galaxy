@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { chapterNeighbor, findChapter, MASSIVE_BRANCH, SUN_BRANCH } from '../data/story'
 import { CHAPTER_REGISTRY } from '../components/story/registry'
+import { markStoryVisited } from '../utils/storyProgress'
+import { useEscapeLayer } from '../utils/escape'
 
 export default function StoryChapter() {
   const { id } = useParams()
@@ -10,12 +12,11 @@ export default function StoryChapter() {
   const { prev, next } = chapterNeighbor(ch?.id ?? '')
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') navigate('/story')
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [navigate])
+    if (ch) markStoryVisited(ch.id)
+  }, [ch])
+
+  const hasImpl = ch ? !!CHAPTER_REGISTRY[ch.id] : false
+  useEscapeLayer(!!ch && !hasImpl, () => navigate('/story'))
 
   if (!ch) return <Navigate to="/story" replace />
   const Impl = CHAPTER_REGISTRY[ch.id]
@@ -24,10 +25,6 @@ export default function StoryChapter() {
   return (
     <div className="system-page">
       <div className="system-card panel story-card">
-        <div
-          className="system-accent"
-          style={{ background: ch.color, boxShadow: `0 0 14px ${ch.color}` }}
-        />
         <h1 className="info-name">{ch.title}</h1>
         <div className="info-en mono">
           {ch.num} · {ch.titleEn}
