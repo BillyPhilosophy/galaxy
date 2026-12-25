@@ -1109,7 +1109,7 @@ input[type='range'].slider::-moz-range-thumb {
 }
 .intro-sub-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   width: min(460px, 100%);
 }
@@ -1220,7 +1220,7 @@ input[type='range'].slider::-moz-range-thumb {
     height: 42px;
   }
   .intro-sub-grid {
-    width: min(280px, 100%);
+    width: min(320px, 100%);
     gap: 6px;
   }
   .intro-page .intro-sub-btn {

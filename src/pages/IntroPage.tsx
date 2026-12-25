@@ -113,6 +113,15 @@ export default function IntroPage() {
                 <span className="intro-sub-title">宇宙叙事 ↗</span>
                 <small className="intro-sub-note">恒星生命时间线</small>
               </Link>
+              <Link
+                to="/science"
+                className="btn btn-secondary intro-sub-btn"
+                aria-label="科普专栏 · 给孩子的宇宙课"
+                title="科普专栏 · 给孩子的宇宙课"
+              >
+                <span className="intro-sub-title">科普专栏 ↗</span>
+                <small className="intro-sub-note">给孩子的宇宙课</small>
+              </Link>
             </div>
           </div>
           <div className="intro-meta">
