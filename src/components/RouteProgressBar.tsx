@@ -1,28 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router'
-import { Rocket } from 'lucide-react'
 
 export default function RouteProgressBar() {
   const location = useLocation()
-  const [active, setActive] = useState(false)
-  const mounted = useRef(false)
+  const [completedKey, setCompletedKey] = useState(location.key)
+  const active = location.key !== completedKey
 
   useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true
-      return
-    }
-    setActive(true)
-    const timer = setTimeout(() => setActive(false), 1100)
+    const timer = setTimeout(() => setCompletedKey(location.key), 900)
     return () => clearTimeout(timer)
-  }, [location.pathname])
+  }, [location.key])
 
   if (!active) return null
 
   return (
-    <div className="route-progress" key={location.key}>
+    <div className="route-progress" aria-hidden="true">
       <div className="route-progress-fill" />
-      <Rocket className="route-progress-ship" size={15} strokeWidth={2.2} />
     </div>
   )
 }

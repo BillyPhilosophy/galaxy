@@ -385,7 +385,7 @@ input[type='range'].slider::-moz-range-thumb {
 
 
 /* ---------- 移动端适配 ---------- */
-@media (max-width: 860px) {
+@media (max-width: 767px) {
   .hud-header {
     top: 14px;
     left: 16px;

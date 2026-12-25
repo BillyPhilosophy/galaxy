@@ -9,6 +9,8 @@ import './styles/chapters.css'
 import './styles/beyond.css'
 import './styles/lab.css'
 import './styles/route-progress.css'
+import './styles/tokens.css'
+import './styles/primitives.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

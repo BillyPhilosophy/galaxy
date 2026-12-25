@@ -60,7 +60,7 @@
   bottom: -1px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 767px) {
   .kp-curve {
     right: 10px;
     bottom: 150px;

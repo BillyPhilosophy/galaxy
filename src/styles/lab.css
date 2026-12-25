@@ -752,7 +752,7 @@
   z-index: 1;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 767px) {
   .lab-cards {
     bottom: 12px;
     left: 12px;

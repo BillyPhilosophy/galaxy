@@ -354,7 +354,7 @@ a.system-back {
 
 
 /* ---------- 移动端适配 ---------- */
-@media (max-width: 860px) {
+@media (max-width: 767px) {
   .intro-meta {
     flex-direction: column;
     gap: 10px;

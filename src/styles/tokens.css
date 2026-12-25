@@ -1,0 +1,104 @@
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('/fonts/space-grotesk-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --bg-space: #05070B;
+  --bg-panel: rgba(10, 14, 20, 0.78);
+  --bg-panel-solid: #0C1017;
+  --bg-hover: rgba(226, 179, 106, 0.10);
+  --bg-row-hover: rgba(255, 255, 255, 0.03);
+
+  --text-1: #ECEEF2;
+  --text-2: #9BA6B6;
+  --text-3: #788496;
+  --text-disabled: #4E5866;
+  --text-warm: #F3EFE7;
+
+  --gold: #E2B36A;
+  --gold-hover: #F0C784;
+  --gold-ink: #1B1306;
+  --gold-border: rgba(226, 179, 106, 0.45);
+  --gold-soft: rgba(226, 179, 106, 0.14);
+
+  --ice: #7CC4E4;
+  --success: #57C79A;
+  --danger: #E56B5D;
+
+  --line: rgba(190, 210, 235, 0.12);
+  --line-strong: rgba(190, 210, 235, 0.24);
+  --orbit-line: rgba(190, 210, 235, 0.16);
+  --reticle: rgba(226, 179, 106, 0.28);
+
+  --r-panel: 8px;
+  --r-ctrl: 6px;
+  --r-xs: 4px;
+
+  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, "DejaVu Sans Mono", monospace;
+  --font-display: "Space Grotesk", "Inter", "PingFang SC", sans-serif;
+  --font-symbol: "JetBrains Mono", "DejaVu Sans", "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-camera: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-press: 120ms;
+  --t-ui: 200ms;
+  --t-panel: 280ms;
+  --t-camera: 1200ms;
+
+  --edge: 24px;
+  --panel-w: 360px;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, .info-name, .story-title, .intro-title {
+  letter-spacing: 0;
+}
+
+h1, h2, h3, p, span, div {
+  font-style: normal;
+}
+
+button, a, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.unit-symbol {
+  font-family: var(--font-symbol);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

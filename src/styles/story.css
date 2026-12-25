@@ -423,7 +423,7 @@
 
 
 /* ---------- 移动端适配 ---------- */
-@media (max-width: 860px) {
+@media (max-width: 767px) {
   .story-page {
     padding: 32px 16px 64px;
   }
