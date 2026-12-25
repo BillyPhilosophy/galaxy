@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import type { StoryChapter } from '../../../data/story'
 import { useIsMobile } from '../../../hooks/use-mobile'
 import ChapterShell from '../ChapterShell'
@@ -90,7 +90,7 @@ export default function ProtostarChapter({
       selectedHotspot={selectedHotspot}
       onCloseHotspot={() => setSelectedId(null)}
     >
-      <Canvas
+      <SceneCanvas
         camera={{ position: [0, 64, 175], fov: 50, near: 0.1, far: 2000 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: false }}
@@ -107,7 +107,7 @@ export default function ProtostarChapter({
             }
           />
         </Suspense>
-      </Canvas>
+      </SceneCanvas>
     </ChapterShell>
   )
 }

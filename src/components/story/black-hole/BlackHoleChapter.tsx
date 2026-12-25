@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import type { StoryChapter } from '../../../data/story'
 import ChapterShell from '../ChapterShell'
 import BlackHoleScene from './BlackHoleScene'
@@ -186,7 +186,7 @@ export default function BlackHoleChapter({
           </>
         }
       >
-        <Canvas
+        <SceneCanvas
           camera={{ position: [0, 9, 30], fov: 50, near: 0.1, far: 2000 }}
           dpr={1}
           gl={{ antialias: true, alpha: false }}
@@ -203,7 +203,7 @@ export default function BlackHoleChapter({
               onSelect={setSelectedId}
             />
           </Suspense>
-        </Canvas>
+        </SceneCanvas>
       </ChapterShell>
       <div className={`sn-flash${flash ? ' on' : ''}`} />
     </>

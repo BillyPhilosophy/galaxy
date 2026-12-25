@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import type { StoryChapter } from '../../../data/story'
 import { useIsMobile } from '../../../hooks/use-mobile'
 import ChapterShell from '../ChapterShell'
@@ -331,7 +331,7 @@ export default function NeutronStarChapter({
           </>
         }
       >
-        <Canvas
+        <SceneCanvas
           camera={{ position: [0, 10, 26], fov: 50, near: 0.1, far: 2000 }}
           dpr={[1, 2]}
           gl={{ antialias: true, alpha: false }}
@@ -346,7 +346,7 @@ export default function NeutronStarChapter({
               counts={isMobile ? { stream: 600, disk: 1300, burst: 1400 } : { stream: 1200, disk: 2600, burst: 2800 }}
             />
           </Suspense>
-        </Canvas>
+        </SceneCanvas>
       </ChapterShell>
       <div className={`sn-flash${flash ? ' on' : ''}`} />
     </>

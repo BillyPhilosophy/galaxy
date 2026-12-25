@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import { Link } from 'react-router'
 import type { StarSystemData } from '../../../data/systems'
 import { useIsMobile } from '../../../hooks/use-mobile'
@@ -187,8 +187,8 @@ export default function PolluxSystem({ system }: { system: StarSystemData }) {
   return (
     <ChapterShell
       ch={ch}
-      backTo="/"
-      backLabel="← 返回首页"
+      backTo="/beyond"
+      backLabel="← 太阳之外"
       prev={{ title: '大角星', to: '/system/arcturus' }}
       next={{ title: '开普勒-452', to: '/system/kepler-452' }}
       controls={controls}
@@ -215,7 +215,7 @@ export default function PolluxSystem({ system }: { system: StarSystemData }) {
         </>
       }
     >
-      <Canvas
+      <SceneCanvas
         camera={{ position: [0, 8, 30], fov: 50, near: 0.1, far: 2000 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: false }}
@@ -232,7 +232,7 @@ export default function PolluxSystem({ system }: { system: StarSystemData }) {
             isMobile={isMobile}
           />
         </Suspense>
-      </Canvas>
+      </SceneCanvas>
     </ChapterShell>
   )
 }

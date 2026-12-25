@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import { Link } from 'react-router'
 import type { StoryChapter } from '../../../data/story'
 import { useIsMobile } from '../../../hooks/use-mobile'
@@ -147,7 +147,7 @@ export default function GalaxyChapter({
         )
       }
     >
-      <Canvas
+      <SceneCanvas
         camera={{ position: [46, 2, 31], fov: 50, near: 0.1, far: 3000 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: false }}
@@ -160,7 +160,7 @@ export default function GalaxyChapter({
             count={isMobile ? 32000 : 100000}
           />
         </Suspense>
-      </Canvas>
+      </SceneCanvas>
     </ChapterShell>
   )
 }

@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import type { StarSystemData } from '../../../data/systems'
 import { useIsMobile } from '../../../hooks/use-mobile'
 import ChapterShell from '../../story/ChapterShell'
@@ -348,8 +348,8 @@ export default function BetelgeuseSystem({ system }: { system: StarSystemData })
   return (
     <ChapterShell
       ch={ch}
-      backTo="/"
-      backLabel="← 返回首页"
+      backTo="/beyond"
+      backLabel="← 太阳之外"
       prev={{ title: '三体运动', to: '/system/three-body' }}
       controls={controls}
       selectedHotspot={selectedHotspot}
@@ -384,7 +384,7 @@ export default function BetelgeuseSystem({ system }: { system: StarSystemData })
         </>
       }
     >
-      <Canvas
+      <SceneCanvas
         camera={{ position: [0, 6, 26], fov: 50, near: 0.1, far: 3000 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: false }}
@@ -401,7 +401,7 @@ export default function BetelgeuseSystem({ system }: { system: StarSystemData })
             isMobile={isMobile}
           />
         </Suspense>
-      </Canvas>
+      </SceneCanvas>
       {(mode === 'dimming' || mode === 'boom') && (
         <LightCurve
           statsRef={curveRef}

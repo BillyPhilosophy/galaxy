@@ -32,7 +32,7 @@ function Moon({ moon, hostSelected }: { moon: MoonData; hostSelected: boolean })
 
   useFrame((_, delta) => {
     const { paused, halted, speed } = useStore.getState()
-    const d = paused || halted ? 0 : delta * speed
+    const d = paused || halted ? 0 : Math.min(delta, 0.1) * speed
     angle.current += (d * Math.PI * 2) / moon.period
     ref.current.position.set(Math.cos(angle.current) * moon.distance, 0, Math.sin(angle.current) * moon.distance)
   })
@@ -183,7 +183,7 @@ export default function Planet({ data }: { data: PlanetData }) {
 
   useFrame((_, delta) => {
     const { paused, halted, speed } = useStore.getState()
-    const d = paused || halted ? 0 : delta * speed
+    const d = paused || halted ? 0 : Math.min(delta, 0.1) * speed
     // 椭圆轨道时 angle 为平近点角，公转速度随日心距变化（开普勒第二定律）
     angle.current += (d * Math.PI * 2) / data.orbitPeriod
     if (data.orbit) {

@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import type { StoryChapter } from '../../../data/story'
 import { useIsMobile } from '../../../hooks/use-mobile'
 import ChapterShell from '../ChapterShell'
@@ -125,7 +125,7 @@ export default function MainSequenceChapter({
         selectedHotspot={selectedHotspot}
         onCloseHotspot={() => setSelectedId(null)}
       >
-        <Canvas
+        <SceneCanvas
           camera={{ position: [0, 16, 34], fov: 50, near: 0.1, far: 4000 }}
           dpr={[1, 2]}
           gl={{ antialias: true, alpha: false }}
@@ -140,7 +140,7 @@ export default function MainSequenceChapter({
               counts={isMobile ? { wind: 1300, promArcs: 4, promPerArc: 200 } : { wind: 2600, promArcs: 6, promPerArc: 400 }}
             />
           </Suspense>
-        </Canvas>
+        </SceneCanvas>
       </ChapterShell>
       <HRDiagram star={star} />
     </>

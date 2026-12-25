@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import { Link } from 'react-router'
 import type { StarSystemData } from '../../../data/systems'
 import { useIsMobile } from '../../../hooks/use-mobile'
@@ -228,8 +228,8 @@ export default function ArcturusSystem({ system }: { system: StarSystemData }) {
   return (
     <ChapterShell
       ch={ch}
-      backTo="/"
-      backLabel="← 返回首页"
+      backTo="/beyond"
+      backLabel="← 太阳之外"
       prev={{ title: '手枪星', to: '/system/pistol-star' }}
       next={{ title: '北河三', to: '/system/pollux' }}
       controls={controls}
@@ -259,7 +259,7 @@ export default function ArcturusSystem({ system }: { system: StarSystemData }) {
         </>
       }
     >
-      <Canvas
+      <SceneCanvas
         camera={{ position: [104, -90, -28], fov: 55, near: 0.1, far: 3000 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: false }}
@@ -275,7 +275,7 @@ export default function ArcturusSystem({ system }: { system: StarSystemData }) {
             isMobile={isMobile}
           />
         </Suspense>
-      </Canvas>
+      </SceneCanvas>
     </ChapterShell>
   )
 }

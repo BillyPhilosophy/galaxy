@@ -13,10 +13,6 @@ export default function SystemPage() {
   return (
     <div className="system-page">
       <div className="system-card panel">
-        <div
-          className="system-accent"
-          style={{ background: system.color, boxShadow: `0 0 14px ${system.color}` }}
-        />
         <h1 className="info-name">{system.name}</h1>
         <div className="info-en mono">{system.nameEn}</div>
         <p className="info-desc">{system.description}</p>
@@ -29,8 +25,8 @@ export default function SystemPage() {
           ))}
         </div>
         <div className="system-wip mono">3D 场景建设中 · SIGNAL DECODING</div>
-        <Link to="/" className="info-back system-back">
-          返回太阳系
+        <Link to="/beyond" className="info-back system-back">
+          ← 返回太阳之外
         </Link>
       </div>
     </div>

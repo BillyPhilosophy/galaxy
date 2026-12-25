@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import type { StarSystemData } from '../../../data/systems'
 import ChapterShell from '../../story/ChapterShell'
 import ThreeBodyScene from './ThreeBodyScene'
@@ -114,8 +114,8 @@ export default function ThreeBodySystem({ system }: { system: StarSystemData }) 
   return (
     <ChapterShell
       ch={ch}
-      backTo="/"
-      backLabel="← 返回首页"
+      backTo="/beyond"
+      backLabel="← 太阳之外"
       prev={{ title: '比邻星', to: '/system/proxima-centauri' }}
       next={{ title: '参宿四', to: '/system/betelgeuse' }}
       controls={controls}
@@ -146,7 +146,7 @@ export default function ThreeBodySystem({ system }: { system: StarSystemData }) 
         </>
       }
     >
-      <Canvas
+      <SceneCanvas
         camera={{ position: [0, 7, 12], fov: 50, near: 0.1, far: 2000 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: false }}
@@ -161,7 +161,7 @@ export default function ThreeBodySystem({ system }: { system: StarSystemData }) 
             onEjectRef={onEjectRef}
           />
         </Suspense>
-      </Canvas>
+      </SceneCanvas>
     </ChapterShell>
   )
 }

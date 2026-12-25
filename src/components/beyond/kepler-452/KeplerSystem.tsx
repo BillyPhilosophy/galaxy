@@ -1,6 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import { Link } from 'react-router'
 import type { StarSystemData } from '../../../data/systems'
 import { useIsMobile } from '../../../hooks/use-mobile'
@@ -191,8 +191,8 @@ export default function KeplerSystem({ system }: { system: StarSystemData }) {
   return (
     <ChapterShell
       ch={ch}
-      backTo="/"
-      backLabel="← 返回首页"
+      backTo="/beyond"
+      backLabel="← 太阳之外"
       prev={{ title: '北河三', to: '/system/pollux' }}
       next={{ title: '比邻星', to: '/system/proxima-centauri' }}
       controls={controls}
@@ -233,7 +233,7 @@ export default function KeplerSystem({ system }: { system: StarSystemData }) {
         </>
       }
     >
-      <Canvas
+      <SceneCanvas
         camera={{ position: [0, 3.5, 36], fov: 50, near: 0.1, far: 3000 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: false }}
@@ -252,7 +252,7 @@ export default function KeplerSystem({ system }: { system: StarSystemData }) {
             isMobile={isMobile}
           />
         </Suspense>
-      </Canvas>
+      </SceneCanvas>
       {mode === 'transit' && <LightCurve statsRef={transitStats} />}
       {mode === 'land' && <div className="kp-cockpit" aria-hidden />}
     </ChapterShell>

@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import { Link } from 'react-router'
 import type { StoryChapter } from '../../../data/story'
 import { MASSIVE_BRANCH, SUN_BRANCH } from '../../../data/story'
@@ -170,7 +170,7 @@ export default function RedGiantChapter({
         </>
       }
     >
-      <Canvas
+      <SceneCanvas
         camera={{ position: [0, 22, 44], fov: 50, near: 0.5, far: 5000 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: false }}
@@ -183,7 +183,7 @@ export default function RedGiantChapter({
             counts={{ loss: isMobile ? 1300 : 2600 }}
           />
         </Suspense>
-      </Canvas>
+      </SceneCanvas>
     </ChapterShell>
   )
 }

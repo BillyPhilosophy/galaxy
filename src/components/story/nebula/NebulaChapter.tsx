@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import { Link } from 'react-router'
 import type { StoryChapter } from '../../../data/story'
 import { useIsMobile } from '../../../hooks/use-mobile'
@@ -166,7 +166,7 @@ export default function NebulaChapter({
         )
       }
     >
-      <Canvas
+      <SceneCanvas
         camera={{ position: [0, 30, 95], fov: 50, near: 0.1, far: 1500 }}
         dpr={[1, 2]}
         gl={{ antialias: true, alpha: false }}
@@ -174,7 +174,7 @@ export default function NebulaChapter({
         <Suspense fallback={null}>
           <NebulaScene progressRef={progressRef} count={isMobile ? 9000 : 22000} />
         </Suspense>
-      </Canvas>
+      </SceneCanvas>
     </ChapterShell>
   )
 }

@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import SceneCanvas from '../../SceneCanvas'
 import { Link } from 'react-router'
 import type { StoryChapter } from '../../../data/story'
 import { useIsMobile } from '../../../hooks/use-mobile'
@@ -244,7 +244,7 @@ export default function WhiteDwarfChapter({
           </>
         }
       >
-        <Canvas
+        <SceneCanvas
           camera={{ position: [0, 12, 34], fov: 50, near: 0.1, far: 2000 }}
           dpr={[1, 2]}
           gl={{ antialias: true, alpha: false }}
@@ -263,7 +263,7 @@ export default function WhiteDwarfChapter({
               }
             />
           </Suspense>
-        </Canvas>
+        </SceneCanvas>
       </ChapterShell>
       <div className={`sn-flash${flash ? ' on' : ''}`} />
     </>

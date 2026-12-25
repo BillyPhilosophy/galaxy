@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
+import HudPanel from '../hud/HudPanel'
+import Viewfinder from '../Viewfinder'
+import { useEscapeLayer } from '../../utils/escape'
 
 interface ChapterHotspot {
   id: string
@@ -29,29 +31,36 @@ interface ChapterShellProps {
   ch: ShellChapter
   prev?: ShellNav | null
   next?: ShellNav | null
-  /** 返回链接，默认时间轴 */
   backTo?: string
   backLabel?: string
-  /** 全屏 Canvas 场景 */
+  topTitle?: string
+  defaultPanelOpen?: boolean
+  panelOpen?: boolean
+  onPanelOpenChange?: (open: boolean) => void
+  infoToggleLabel?: string
+  panelCode?: string
+  description?: string
   children: ReactNode
-  /** 底部控制条 */
   controls?: ReactNode
-  /** 额外浮层（如"下一章"脉冲按钮） */
   overlay?: ReactNode
-  /** 当前选中的场景部件；非空时浮窗切换为部件解说 */
   selectedHotspot?: ChapterHotspot | null
   onCloseHotspot?: () => void
-  /** 右下角操作提示，默认"拖拽旋转 · 滚轮缩放" */
   hint?: ReactNode
 }
 
-/** 沉浸章节通用外壳：全屏场景 + 左上标题 + 可收起的信息浮窗 */
 export default function ChapterShell({
   ch,
   prev,
   next,
   backTo = '/story',
   backLabel = '← 时间轴',
+  topTitle,
+  defaultPanelOpen,
+  panelOpen: controlledPanelOpen,
+  onPanelOpenChange,
+  infoToggleLabel = '了解本章',
+  panelCode,
+  description,
   children,
   controls,
   overlay,
@@ -59,110 +68,102 @@ export default function ChapterShell({
   onCloseHotspot,
   hint = '拖拽旋转 · 滚轮缩放',
 }: ChapterShellProps) {
-  const [panelOpen, setPanelOpen] = useState(() => window.innerWidth >= 768)
+  const [internalPanelOpen, setInternalPanelOpen] = useState(() => defaultPanelOpen ?? window.innerWidth >= 768)
+  const panelOpen = controlledPanelOpen ?? internalPanelOpen
+  const setPanelOpen = (next: boolean) => {
+    if (onPanelOpenChange) onPanelOpenChange(next)
+    else setInternalPanelOpen(next)
+  }
   const navigate = useNavigate()
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') navigate(backTo)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [navigate, backTo])
 
   const showingHotspot = !!selectedHotspot
   const open = panelOpen || showingHotspot
 
+  useEscapeLayer(true, () => {
+    if (showingHotspot) onCloseHotspot?.()
+    else if (open) setPanelOpen(false)
+    else navigate(backTo)
+  }, showingHotspot ? 20 : open ? 10 : 0)
+
+  const code =
+    panelCode ??
+    (/^\d+[A-Z]?$/.test(ch.num) ? `STAGE ${ch.num} // ${ch.titleEn}` : `${ch.num} // FIELD GUIDE`)
+
   return (
-    <div className="chapter-page">
+    <div className={`chapter-page${open ? ' chapter-page--panel-open' : ''}`}>
       {children}
+      <Viewfinder />
       <div className="hud chapter-top">
         <Link to={backTo} className="scale-back">
           {backLabel}
         </Link>
         <div className="scale-title">
-          {ch.title}
+          {topTitle ?? ch.title}
           <small className="mono">
             {ch.num} · {ch.titleEn}
           </small>
         </div>
       </div>
-      {!open && (
-        <button className="hud chapter-info-toggle ctl-toggle" onClick={() => setPanelOpen(true)}>
-          了解本章
-        </button>
-      )}
-      <aside className={`hud hud-info panel${open ? ' open' : ''}`}>
-        <button
-          className="info-close"
-          onClick={() => (showingHotspot ? onCloseHotspot?.() : setPanelOpen(false))}
-          title="收起"
-        >
-          ×
-        </button>
-        {showingHotspot && selectedHotspot ? (
-          <>
-            <div
-              className="info-accent"
-              style={{ background: ch.color, boxShadow: `0 0 12px ${ch.color}` }}
-            />
-            <div className="info-name">{selectedHotspot.title}</div>
-            <div className="info-en mono">场景部件 · {selectedHotspot.label}</div>
-            <p className="info-desc">{selectedHotspot.desc}</p>
-            <div className="info-facts">
-              {selectedHotspot.facts.map((f) => (
-                <div className="fact" key={f.label}>
-                  <span className="fact-label">{f.label}</span>
-                  <span className="fact-value">{f.value}</span>
-                </div>
-              ))}
-            </div>
-            <button className="info-back" onClick={onCloseHotspot}>
+      <button
+        type="button"
+        className="hud chapter-info-toggle"
+        aria-expanded={open}
+        aria-controls="chapter-info-panel"
+        onClick={() => setPanelOpen(true)}
+      >
+        {infoToggleLabel}
+      </button>
+      {showingHotspot && selectedHotspot ? (
+        <HudPanel
+          id="chapter-info-panel"
+          open={open}
+          code={`DETAIL // ${selectedHotspot.label}`}
+          title={selectedHotspot.title}
+          en={`场景部件 · ${selectedHotspot.label}`}
+          description={selectedHotspot.desc}
+          facts={selectedHotspot.facts}
+          onClose={onCloseHotspot}
+          actions={
+            <button type="button" className="btn btn-secondary hud-panel-block-btn" onClick={onCloseHotspot}>
               ← 本章总述
             </button>
-          </>
-        ) : (
-          <>
-            <div
-              className="info-accent"
-              style={{ background: ch.color, boxShadow: `0 0 12px ${ch.color}` }}
-            />
-            <div className="info-name">{ch.title}</div>
-            <div className="info-en mono">
-              {ch.num} · {ch.titleEn}
-            </div>
-            <div className="info-tag">{ch.teaser}</div>
-            <p className="info-desc">{ch.description}</p>
-            <div className="info-facts">
-              {ch.facts.map((f) => (
-                <div className="fact" key={f.label}>
-                  <span className="fact-label">{f.label}</span>
-                  <span className="fact-value">{f.value}</span>
-                </div>
-              ))}
-            </div>
-            <div className="chapter-nav">
-              {prev ? (
-                <Link className="chapter-nav-btn" to={prev.to}>
-                  ← {prev.title}
+          }
+        />
+      ) : (
+        <HudPanel
+          id="chapter-info-panel"
+          open={open}
+          code={code}
+          title={ch.title}
+          en={`${ch.num} · ${ch.titleEn}`}
+          tagline={ch.teaser}
+          description={description ?? ch.description}
+          facts={ch.facts}
+          onClose={() => setPanelOpen(false)}
+          actions={
+            prev || next ? (
+              <div className="chapter-nav" style={{ marginTop: 0 }}>
+                {next && (
+                  <Link className="chapter-nav-btn chapter-nav-btn--primary" to={next.to}>
+                    下一章：{next.title} →
+                  </Link>
+                )}
+                {prev && (
+                  <Link className="chapter-nav-btn" to={prev.to}>
+                    ← {prev.title}
+                  </Link>
+                )}
+                <Link className="chapter-nav-btn" to={backTo}>
+                  返回目录
                 </Link>
-              ) : (
-                <span />
-              )}
-              {next ? (
-                <Link className="chapter-nav-btn" to={next.to}>
-                  {next.title} →
-                </Link>
-              ) : (
-                <span />
-              )}
-            </div>
-          </>
-        )}
-      </aside>
+              </div>
+            ) : undefined
+          }
+        />
+      )}
       {controls}
       {overlay}
-      <div className="hud hud-hint">{hint}</div>
+      {hint && <div className="hud hud-hint">{hint}</div>}
     </div>
   )
 }
