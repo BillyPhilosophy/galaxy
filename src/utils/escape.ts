@@ -24,7 +24,9 @@ function handleKeyDown(e: KeyboardEvent) {
 
 export function useEscapeLayer(active: boolean, handler: () => void, priority = 0) {
   const handlerRef = useRef(handler)
-  handlerRef.current = handler
+  useEffect(() => {
+    handlerRef.current = handler
+  }, [handler])
 
   useEffect(() => {
     if (!active) return

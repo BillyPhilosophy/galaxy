@@ -61,12 +61,12 @@ function buildGalaxy(count: number): GalaxyData {
 
   for (let i = 0; i < count; i++) {
     const kind = Math.random()
-    let x = 0
-    let y = 0
-    let z = 0
-    let cr = 1
-    let cg = 1
-    let cb = 1
+    let x: number
+    let y: number
+    let z: number
+    let cr: number
+    let cg: number
+    let cb: number
     if (kind < 0.15) {
       // 核球 + 银棒（沿 X 拉长）
       if (Math.random() < 0.5) {

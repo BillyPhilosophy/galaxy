@@ -1,31 +1,6 @@
-Using Node.js 20, Tailwind CSS v3.4.19, and Vite v7.2.4
+# 项目栈说明（实际代码为准）
 
-Tailwind CSS has been set up with the shadcn theme
-
-Setup complete: /mnt/agents/output/app
-
-Components (40+):
-  accordion, alert-dialog, alert, aspect-ratio, avatar, badge, breadcrumb,
-  button-group, button, calendar, card, carousel, chart, checkbox, collapsible,
-  command, context-menu, dialog, drawer, dropdown-menu, empty, field, form,
-  hover-card, input-group, input-otp, input, item, kbd, label, menubar,
-  navigation-menu, pagination, popover, progress, radio-group, resizable,
-  scroll-area, select, separator, sheet, sidebar, skeleton, slider, sonner,
-  spinner, switch, table, tabs, textarea, toggle-group, toggle, tooltip
-
-Usage:
-  import { Button } from '@/components/ui/button'
-  import { Card, CardHeader, CardTitle } from '@/components/ui/card'
-
-Structure:
-  src/sections/        Page sections
-  src/hooks/           Custom hooks
-  src/types/           Type definitions
-  src/App.css          Styles specific to the Webapp
-  src/App.tsx          Root React component
-  src/index.css        Global styles
-  src/main.tsx         Entry point for rendering the Webapp
-  index.html           Entry point for the Webapp
-  tailwind.config.js   Configures Tailwind's theme, plugins, etc.
-  vite.config.ts       Main build and dev server settings for Vite
-  postcss.config.js    Config file for CSS post-processing tools
+- 构建：Vite 8（Rolldown）+ TypeScript 6.0.x，Node >= 24（推荐 LTS 26），包管理器 pnpm 12（锁文件 `pnpm-lock.yaml`）。
+- 核心库：React 19.3、React Router 8、Zustand 5、Three.js 0.188、@react-three/fiber 9、@react-three/drei 10。
+- 样式：手写分层 CSS（`src/styles/`）+ Tailwind CSS v4（仅 preflight 与按需工具类，无 shadcn `components/ui` 目录）。
+- 命令：`pnpm dev`（端口 3000）、`pnpm run build`、`pnpm run lint`。

@@ -220,10 +220,10 @@ function buildSingle(p: GalaxyParams, count: number): Acc {
   let i = 0
   for (; i < count; i++) {
     const roll = Math.random()
-    let x = 0
-    let y = 0
-    let z = 0
-    let r = 0
+    let x: number
+    let y: number
+    let z: number
+    let r: number
     if (roll < p.bulge) {
       // 核心球
       v.randomDirection().multiplyScalar(Math.abs(gauss()) * 0.16 * R)

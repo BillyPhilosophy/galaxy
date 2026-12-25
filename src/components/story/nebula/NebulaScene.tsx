@@ -82,9 +82,9 @@ function buildNebula(count: number) {
   const tints = new Float32Array(count)
   for (let i = 0; i < count; i++) {
     const kind = Math.random()
-    let x = 0
-    let y = 0
-    let z = 0
+    let x: number
+    let y: number
+    let z: number
     if (kind < 0.15) {
       // 中心致密核球
       x = gauss() * 4

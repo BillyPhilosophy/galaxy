@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 本地设计参考文档
+太阳系探索-UI设计规范.md

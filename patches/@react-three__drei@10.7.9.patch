@@ -1,0 +1,44 @@
+diff --git a/web/Html.js b/web/Html.js
+index 81d68b7f4e9893a7d0b436a398bb38883d333374..03114c3ae4854821ed31ce058935195eb32afc71 100644
+--- a/web/Html.js
++++ b/web/Html.js
+@@ -78,6 +78,7 @@ const getObjectCSSMatrix = (scaleMultipliers => {
+ function isRefObject(ref) {
+   return ref && typeof ref === 'object' && 'current' in ref;
+ }
++const htmlRoots = new WeakMap();
+ const Html = /* @__PURE__ */React.forwardRef(({
+   children,
+   eps = 0.001,
+@@ -140,7 +141,15 @@ const Html = /* @__PURE__ */React.forwardRef(({
+   }, [occlude]);
+   React.useLayoutEffect(() => {
+     if (group.current) {
+-      const currentRoot = root.current = ReactDOM.createRoot(el);
++      let entry = htmlRoots.get(el);
++      if (!entry) {
++        entry = { root: ReactDOM.createRoot(el), gen: 0 };
++        htmlRoots.set(el, entry);
++      }
++      entry.gen += 1;
++      const currentRoot = entry.root;
++      const myGen = entry.gen;
++      root.current = currentRoot;
+       scene.updateMatrixWorld();
+       if (transform) {
+         el.style.cssText = `position:absolute;top:0;left:0;pointer-events:none;overflow:hidden;`;
+@@ -153,7 +162,13 @@ const Html = /* @__PURE__ */React.forwardRef(({
+       }
+       return () => {
+         if (target) target.removeChild(el);
+-        currentRoot.unmount();
++        queueMicrotask(() => {
++          const cur = htmlRoots.get(el);
++          if (cur && cur.gen === myGen) {
++            htmlRoots.delete(el);
++            cur.root.unmount();
++          }
++        });
+       };
+     }
+   }, [target, transform]);

@@ -132,10 +132,10 @@ function buildNebula(count: number) {
   const tints = new Float32Array(count)
   for (let i = 0; i < count; i++) {
     const kind = Math.random()
-    let x = 0
-    let y = 0
-    let z = 0
-    let tint = 1
+    let x: number
+    let y: number
+    let z: number
+    let tint: number
     if (kind < 0.6) {
       // 环状主结构（指环星云式）：内缘青绿、外缘粉红
       const a = Math.random() * Math.PI * 2
