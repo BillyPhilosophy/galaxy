@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useEscapeLayer } from '../../utils/escape'
 import { clearScienceStorage, saveSciencePrefs, useSciencePrefs } from '../../utils/scienceProgress'
+import NarrationProvider from './narration/NarrationProvider'
+import NarrationDock from './narration/NarrationDock'
 
 interface ScienceShellProps {
   backTo: string
@@ -45,7 +47,8 @@ export default function ScienceShell({ backTo, backLabel, eyebrow, pageTitle, ch
   }
 
   return (
-    <div className={`science-shell science-theme--${prefs.theme}`} ref={scrollRef}>
+    <NarrationProvider key={location.pathname}>
+      <div className={`science-shell science-theme--${prefs.theme}`} ref={scrollRef}>
       <header className="sci-topbar">
         <div className="sci-topbar-inner">
           <Link to={backTo} className="sci-back-link">
@@ -89,6 +92,8 @@ export default function ScienceShell({ backTo, backLabel, eyebrow, pageTitle, ch
           清除本机科普记录与设置
         </button>
       </footer>
-    </div>
+      <NarrationDock />
+      </div>
+    </NarrationProvider>
   )
 }

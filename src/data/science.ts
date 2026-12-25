@@ -420,6 +420,12 @@ export const DAY_NIGHT_CARDS: DayNightKnowledgeCard[] = [
   },
 ]
 
+export const DAY_NIGHT_HOOKS: TextByMode = {
+  family: '沐星（外星小向导）：咦？地上的影子早上长长的，中午变矮了，它会躲猫猫吗？',
+  explore: '沐星：为什么太阳明明从东边出来，影子却往西跑？你们站在地球上看到的天，和我在太空里看到的有什么不一样？',
+  researcher: '沐星：地面的人说太阳绕天一圈，太空里的人却说地球在自转——两个画面都没有说谎，怎样用一个模型把它们统一起来？',
+}
+
 export const DAY_NIGHT_GLOSSARY = [
   {
     term: '自转轴',

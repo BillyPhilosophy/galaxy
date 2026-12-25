@@ -3,11 +3,19 @@ import { Link } from 'react-router'
 import {
   DAY_NIGHT_CARDS,
   DAY_NIGHT_GLOSSARY,
+  DAY_NIGHT_HOOKS,
   getDayNightQuestions,
   type ScienceLessonMeta,
 } from '../../../data/science'
+import {
+  buildDayNightClipMaps,
+  getDayNightCardQueue,
+  getDayNightGlossaryQueue,
+  getDayNightGuideClips,
+} from '../../../data/scienceNarration'
+import NarrationButton, { NarrationGuideBar } from '../narration/NarrationButton'
 import { useStore } from '../../../store'
-import { scrollToScienceAnchor } from '../../../utils/scienceScroll'
+import { collapseNarrationDock, scrollToScienceAnchor } from '../../../utils/scienceScroll'
 import {
   readScienceProgress,
   saveSciencePrefs,
@@ -32,10 +40,10 @@ const SHADOW_9_OPTIONS = [
   { id: 'northwest', label: '西北方（太阳的对面）' },
 ]
 
-const MASCOT_HOOK: Record<string, string> = {
-  family: '沐星（外星小向导）：咦？地上的影子早上长长的，中午变矮了，它会躲猫猫吗？',
-  explore: '沐星：为什么太阳明明从东边出来，影子却往西跑？你们站在地球上看到的天，和我在太空里看到的有什么不一样？',
-  researcher: '沐星：地面的人说太阳绕天一圈，太空里的人却说地球在自转——两个画面都没有说谎，怎样用一个模型把它们统一起来？',
+const MODE_LABEL: Record<string, string> = {
+  family: '3–6 亲子',
+  explore: '6–9 探索',
+  researcher: '9–12 研究员',
 }
 
 export default function DayNightLesson({ lesson }: { lesson: ScienceLessonMeta }) {
@@ -97,11 +105,13 @@ export default function DayNightLesson({ lesson }: { lesson: ScienceLessonMeta }
   }
 
   const goToLabTime = (t: number) => {
+    collapseNarrationDock()
     setHour(t)
     scrollToScienceAnchor('sci-lab')
   }
 
   const startShadowChallenge = () => {
+    collapseNarrationDock()
     setChallengeActive(true)
     setHour(15)
     scrollToScienceAnchor('sci-lab')
@@ -111,7 +121,36 @@ export default function DayNightLesson({ lesson }: { lesson: ScienceLessonMeta }
     useStore.getState().select('earth')
   }
 
-  const hookText = MASCOT_HOOK[ageMode] ?? MASCOT_HOOK.explore
+  const hookText = DAY_NIGHT_HOOKS[ageMode] ?? DAY_NIGHT_HOOKS.explore
+  const storyPalette =
+    theme === 'picturebook'
+      ? {
+          skyTop: '#cfe8ff',
+          skyBottom: '#f2f8ff',
+          hillFar: '#b8d4c4',
+          hillNear: '#8fbf9f',
+          ground: '#d9cbb0',
+          track: '#c8b494',
+          bubble: '#ffffff',
+          ink: '#1f3347',
+          muted: '#4d657c',
+        }
+      : {
+          skyTop: '#101f3a',
+          skyBottom: '#254c74',
+          hillFar: '#1c3548',
+          hillNear: '#27475b',
+          ground: '#1e2c40',
+          track: '#2d3f59',
+          bubble: '#13263f',
+          ink: '#eaf0f8',
+          muted: '#a9bbd1',
+        }
+  const uid = 'story-svg'
+  const clipMap = useMemo(() => buildDayNightClipMaps(), [])
+  const guideClips = useMemo(() => getDayNightGuideClips(ageMode, advanced), [ageMode, advanced])
+  const cardQueue = useMemo(() => getDayNightCardQueue(ageMode, advanced), [ageMode, advanced])
+  const glossaryQueue = useMemo(() => getDayNightGlossaryQueue(), [])
   const shadow9Pos = computeSunPosition(9, latitudeDeg, declinationDeg)
   const shadow9Actual = `${shadow9Pos.sunDirectionLabel}方天空的太阳 → 影子朝${shadow9Pos.shadowDirectionLabel}方`
 
@@ -148,6 +187,7 @@ export default function DayNightLesson({ lesson }: { lesson: ScienceLessonMeta }
               </button>
             </div>
           </div>
+          <NarrationGuideBar guideClips={guideClips} modeLabel={MODE_LABEL[ageMode] ?? '探索'} />
           <nav className="sci-toc" aria-label="本课五个步骤导航">
             <button type="button" onClick={() => scrollToScienceAnchor('sci-step-1')}>1 先猜</button>
             <button type="button" onClick={() => scrollToScienceAnchor('sci-lab')}>2 做实验</button>
@@ -167,25 +207,89 @@ export default function DayNightLesson({ lesson }: { lesson: ScienceLessonMeta }
           </div>
 
           <div className="sci-panel-card sci-story-card">
-            <svg viewBox="0 0 640 220" className="sci-story-svg" role="img" aria-label="小向导沐星站在操场上看太阳和影子的小漫画">
-              <rect x="0" y="0" width="640" height="164" rx="12" className="sci-story-sky" />
-              <rect x="0" y="164" width="640" height="56" rx="0" className="sci-story-ground" />
-              <circle cx="92" cy="62" r="26" className="sci-story-sun" />
-              <path d="M92 22v-10M92 112v10M52 62H42M142 62h10M64 34l-8-8M120 90l8 8M120 34l8-8M64 90l-8 8" className="sci-story-ray" />
-              <line x1="300" y1="120" x2="300" y2="170" className="sci-story-pole" />
-              <polygon points="300,168 228,176 228,182 300,174" className="sci-story-shadow" />
-              <circle cx="410" cy="112" r="24" className="sci-story-alien" />
-              <circle cx="402" cy="108" r="4" fill="#1b2430" />
-              <circle cx="418" cy="108" r="4" fill="#1b2430" />
-              <path d="M403 122q7 6 14 0" fill="none" stroke="#1b2430" strokeWidth="2.5" strokeLinecap="round" />
-              <path d="M398 90l-8-14M422 90l8-14" className="sci-story-alien-antenna" />
-              <rect x="444" y="46" width="178" height="86" rx="10" className="sci-story-bubble" />
-              <text x="460" y="74" className="sci-story-bubble-text">咦？影子往西边跑，</text>
-              <text x="460" y="98" className="sci-story-bubble-text">太阳却从东边升起来？</text>
-              <text x="460" y="120" className="sci-story-bubble-sub">到底是谁在动呢？</text>
-              <text x="24" y="198" className="sci-story-ground-text">东方 ↑（左） · 清晨 · 只看影子不看太阳</text>
+            <svg viewBox="0 0 720 228" className="sci-story-svg" role="img" aria-label="清晨小漫画：太阳在东边升起，立杆的影子投向右边西边">
+              <defs>
+                <linearGradient id={`${uid}-sky`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={storyPalette.skyTop} />
+                  <stop offset="100%" stopColor={storyPalette.skyBottom} />
+                </linearGradient>
+                <radialGradient id={`${uid}-halo`} cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#f9c94c" stopOpacity="0.45" />
+                  <stop offset="100%" stopColor="#f9c94c" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id={`${uid}-visor`} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#d9f5ff" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#6ec3d9" stopOpacity="0.85" />
+                </linearGradient>
+              </defs>
+
+              <rect x="0" y="0" width="720" height="228" rx="14" fill={`url(#${uid}-sky)`} />
+              <circle cx="112" cy="74" r="74" fill={`url(#${uid}-halo)`} />
+              <g stroke="#f6c453" strokeWidth="3.5" strokeLinecap="round" opacity="0.9">
+                {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+                  const rad = (deg * Math.PI) / 180
+                  return (
+                    <line
+                      key={deg}
+                      x1={112 + Math.cos(rad) * 36}
+                      y1={74 + Math.sin(rad) * 36}
+                      x2={112 + Math.cos(rad) * 46}
+                      y2={74 + Math.sin(rad) * 46}
+                    />
+                  )
+                })}
+              </g>
+              <circle cx="112" cy="74" r="26" fill="#f8c548" />
+
+              <path d="M206 60q8-14 22-8q8-14 22-6q14 2 14 14h-58Z" fill="#ffffff" opacity={theme === 'picturebook' ? 0.85 : 0.16} />
+              <path d="M0 148Q70 112 156 144T328 140T500 146V170H0Z" fill={storyPalette.hillFar} />
+              <path d="M0 162Q96 134 198 160T404 156V174H0Z" fill={storyPalette.hillNear} />
+              <rect x="0" y="168" width="720" height="60" fill={storyPalette.ground} />
+              <rect x="0" y="186" width="720" height="14" fill={storyPalette.track} opacity="0.75" />
+
+              <polygon points="218,170 336,178 336,184 218,174" fill={theme === 'picturebook' ? '#3f5874' : '#0c1422'} opacity="0.55" />
+              <line x1="218" y1="108" x2="218" y2="170" stroke={storyPalette.ink} strokeWidth="4.5" strokeLinecap="round" />
+              {[120, 133, 146].map((y) => (
+                <line key={y} x1="212" y1={y} x2="224" y2={y} stroke="#e2b36a" strokeWidth="2" />
+              ))}
+              <circle cx="218" cy="106" r="4" fill="#e2b36a" />
+              <g>
+                <line x1="234" y1="189" x2="326" y2="189" stroke={theme === 'picturebook' ? '#a8620d' : '#e2b36a'} strokeWidth="2.4" />
+                <polygon points="336,189 325,183.5 325,194.5" fill={theme === 'picturebook' ? '#a8620d' : '#e2b36a'} />
+                <text x="346" y="194" fill={theme === 'picturebook' ? '#8a4e07' : '#f0c56e'} fontSize="12.5" fontWeight="700">影子往西</text>
+              </g>
+
+              <g transform="translate(24, 200)">
+                <text x="0" y="14" fill={storyPalette.muted} fontSize="12.5">左＝东（太阳升起） · 右＝西（影子落处） · 只看影子，别直视太阳</text>
+              </g>
+
+              <g transform="translate(420, 102)">
+                <ellipse cx="0" cy="76" rx="42" ry="8" fill="#0b1524" opacity="0.22" />
+                <path d="M-14 60v14M14 60v14" stroke="#7fc7b8" strokeWidth="10" strokeLinecap="round" />
+                <rect x="-26" y="18" width="52" height="48" rx="18" fill="#8fd8be" />
+                <circle cx="0" cy="42" r="7" fill="#ffd166" />
+                <path d="M-12 -4l-6-14M12 -4l6-14" stroke="#8fd8be" strokeWidth="4" strokeLinecap="round" />
+                <circle cx="-18" cy="-19" r="4" fill="#ffd166" />
+                <circle cx="18" cy="-19" r="4" fill="#ffd166" />
+                <circle cx="0" cy="0" r="30" fill="#a8e6d3" />
+                <circle cx="0" cy="2" r="23" fill={`url(#${uid}-visor)`} stroke="#3d7c8c" strokeWidth="1.5" />
+                <ellipse cx="-8" cy="-2" rx="3.6" ry="4.6" fill="#16293c" />
+                <ellipse cx="8" cy="-2" rx="3.6" ry="4.6" fill="#16293c" />
+                <circle cx="-9" cy="-4" r="1.3" fill="#ffffff" />
+                <circle cx="7" cy="-4" r="1.3" fill="#ffffff" />
+                <path d="M-6 10q6 5 12 0" fill="none" stroke="#1d4256" strokeWidth="2.4" strokeLinecap="round" />
+              </g>
+
+              <path d="M462 116L446 128L478 112Z" fill={storyPalette.bubble} stroke="#e2b36a" strokeWidth="1.4" />
+              <rect x="462" y="22" width="244" height="94" rx="14" fill={storyPalette.bubble} stroke="#e2b36a" strokeWidth="1.5" />
+              <text x="480" y="54" fill={storyPalette.ink} fontSize="16" fontWeight="700">咦？影子往西边跑，</text>
+              <text x="480" y="80" fill={storyPalette.ink} fontSize="16" fontWeight="700">太阳却从东边升起来？</text>
+              <text x="480" y="103" fill={theme === 'picturebook' ? '#a8620d' : '#e2b36a'} fontSize="13" fontWeight="600">沐星：到底是谁在动呢？</text>
             </svg>
-            <p className="sci-story-speech">{hookText}</p>
+            <div className="sci-story-speech-row">
+              <p className="sci-story-speech">{hookText}</p>
+              <NarrationButton clip={guideClips[0]} queue={guideClips} label="小向导的话" idleText="听小向导说" />
+            </div>
             {advanced && (
               <p className="sci-advanced-inline">
                 12+ 进阶观察任务：注意观察本页模型里的「12:00」，看看它和日常钟表上的北京时间 12:00 是不是必然重合。
@@ -216,7 +320,7 @@ export default function DayNightLesson({ lesson }: { lesson: ScienceLessonMeta }
           </div>
         </section>
 
-        <section id="sci-lab" className="sci-step-section">
+        <section id="sci-step-2" className="sci-step-section">
           <div className="sci-step-head">
             <span className="sci-step-num">02</span>
             <div>
@@ -225,35 +329,6 @@ export default function DayNightLesson({ lesson }: { lesson: ScienceLessonMeta }
             </div>
           </div>
 
-          <div className="sci-panel-card sci-mini-task">
-            <div>
-              <strong>先玩一个小预测：</strong>上午 09:00（地方太阳时），你觉得立杆的影子朝哪边？
-            </div>
-            <div className="sci-chip-group">
-              {SHADOW_9_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={shadow9Guess === opt.id ? 'is-active' : ''}
-                  onClick={() => {
-                    setShadow9Guess(opt.id)
-                    setHour(9)
-                    scrollToScienceAnchor('sci-dual-grid-anchor')
-                  }}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            {shadow9Guess && (
-              <p className="sci-predict-note" role="status">
-                你的猜想是「{SHADOW_9_OPTIONS.find((o) => o.id === shadow9Guess)?.label}」。在 {latitudeDeg}°N 这组参数下，09:00 的实际结果是：
-                <strong> {shadow9Actual}</strong>。实验已经帮你拨到 09:00，快看下面的罗盘和 3D 地球！
-              </p>
-            )}
-          </div>
-
-          <div id="sci-dual-grid-anchor" className="sci-anchor-offset" aria-hidden="true" />
           <DayNightExperiment
             hour={hour}
             onHourChange={setHour}
@@ -269,6 +344,36 @@ export default function DayNightLesson({ lesson }: { lesson: ScienceLessonMeta }
             onClearRecords={clearRecords}
             challengeActive={challengeActive}
             onStopChallenge={() => setChallengeActive(false)}
+            miniTaskFeedback={shadow9Guess ? `09:00 结果核对：${shadow9Actual}（你的猜想：${SHADOW_9_OPTIONS.find((o) => o.id === shadow9Guess)?.label}）` : undefined}
+            miniTaskSlot={
+              <div className="sci-panel-card sci-mini-task">
+                <div>
+                  <strong>小预测：</strong>上午 09:00（地方太阳时），影子朝哪边？
+                </div>
+                <div className="sci-chip-group">
+                  {SHADOW_9_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={shadow9Guess === opt.id ? 'is-active' : ''}
+                      onClick={() => {
+                        setShadow9Guess(opt.id)
+                        collapseNarrationDock()
+                        setHour(9)
+                        scrollToScienceAnchor('sci-lab')
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                {shadow9Guess && (
+                  <p className="sci-mini-note" style={{ marginTop: 6 }}>
+                    你的猜想：「{SHADOW_9_OPTIONS.find((o) => o.id === shadow9Guess)?.label}」（已拨到 09:00，上面读数区可直接核对）
+                  </p>
+                )}
+              </div>
+            }
           />
         </section>
 
@@ -282,28 +387,38 @@ export default function DayNightLesson({ lesson }: { lesson: ScienceLessonMeta }
           </div>
 
           <div className="sci-cards-grid">
-            {DAY_NIGHT_CARDS.map((card) => (
-              <article key={card.id} className="sci-panel-card sci-knowledge-card">
-                <span className="sci-tag">{card.tag}</span>
-                <h3 className="sci-h3">{card.title}</h3>
-                <p className="sci-body-text">{card.body[ageMode]}</p>
-                {advanced && (
-                  <div className="sci-advanced-note">
-                    <strong>12+ 进阶：</strong>
-                    {card.advancedExtra}
+            {DAY_NIGHT_CARDS.map((card) => {
+              const bodyClip = clipMap.get(`day-night:card:${card.id}:${ageMode}`)!
+              const advClip = clipMap.get(`day-night:adv:${card.id}`)!
+              return (
+                <article key={card.id} className="sci-panel-card sci-knowledge-card">
+                  <span className="sci-tag">{card.tag}</span>
+                  <h3 className="sci-h3">{card.title}</h3>
+                  <p className="sci-body-text">{card.body[ageMode]}</p>
+                  {advanced && (
+                    <div className="sci-advanced-note">
+                      <strong>12+ 进阶：</strong>
+                      {card.advancedExtra}
+                    </div>
+                  )}
+                  {card.misconception && (
+                    <p className="sci-myth-note">
+                      <strong>别被画面骗到：</strong>
+                      {card.misconception}
+                    </p>
+                  )}
+                  <div className="sci-card-actions-row">
+                    <NarrationButton clip={bodyClip} queue={cardQueue} label={card.title} idleText="听这张卡" />
+                    {advanced && (
+                      <NarrationButton clip={advClip} queue={cardQueue} label={`${card.title}进阶`} idleText="听进阶补充" />
+                    )}
+                    <button type="button" className="sci-outline-btn sci-sm-btn" onClick={() => goToLabTime(card.jumpHour)}>
+                      {card.jumpLabel} ↑
+                    </button>
                   </div>
-                )}
-                {card.misconception && (
-                  <p className="sci-myth-note">
-                    <strong>别被画面骗到：</strong>
-                    {card.misconception}
-                  </p>
-                )}
-                <button type="button" className="sci-outline-btn sci-sm-btn" onClick={() => goToLabTime(card.jumpHour)}>
-                  {card.jumpLabel} ↑
-                </button>
-              </article>
-            ))}
+                </article>
+              )
+            })}
           </div>
 
           <div className="sci-glossary-bar">
@@ -322,10 +437,17 @@ export default function DayNightLesson({ lesson }: { lesson: ScienceLessonMeta }
               ))}
             </div>
             {openTerm && (
-              <p className="sci-glossary-detail" role="status">
-                <strong>{openTerm}：</strong>
-                {DAY_NIGHT_GLOSSARY.find((g) => g.term === openTerm)?.plain}
-              </p>
+              <div className="sci-glossary-detail" role="status">
+                <p>
+                  <strong>{openTerm}：</strong>
+                  {DAY_NIGHT_GLOSSARY.find((g) => g.term === openTerm)?.plain}
+                </p>
+                {(() => {
+                  const idx = DAY_NIGHT_GLOSSARY.findIndex((g) => g.term === openTerm)
+                  const clip = glossaryQueue[idx]
+                  return clip ? <NarrationButton clip={clip} queue={glossaryQueue} label={`术语 ${openTerm}`} idleText="听术语解释" /> : null
+                })()}
+              </div>
             )}
           </div>
         </section>

@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { DayNightQuestion, ScienceAgeMode } from '../../../data/science'
+import { getDayNightQuizQueue } from '../../../data/scienceNarration'
+import NarrationButton from '../narration/NarrationButton'
 
 interface QuestionState {
   selected: number | null
@@ -16,6 +18,7 @@ interface DayNightQuizProps {
 
 export default function DayNightQuiz({ questions, mode, onJumpEvidence, onProgressChange }: DayNightQuizProps) {
   const [states, setStates] = useState<Record<string, QuestionState>>({})
+  const quizQueue = useMemo(() => getDayNightQuizQueue(questions, mode), [questions, mode])
 
   const solvedCount = questions.filter((q) => states[q.id]?.solved).length
   const allSolved = questions.length > 0 && solvedCount === questions.length
@@ -48,7 +51,12 @@ export default function DayNightQuiz({ questions, mode, onJumpEvidence, onProgre
         return (
           <article key={q.id} className={`sci-panel-card sci-quiz-card ${st.solved ? 'is-solved' : ''}`}>
             <div className="sci-quiz-head">
-              <span className="sci-tag">第 {qIndex + 1} 题</span>
+              <div className="sci-quiz-tag-group">
+                <span className="sci-tag">第 {qIndex + 1} 题</span>
+                {quizQueue[qIndex] && (
+                  <NarrationButton clip={quizQueue[qIndex]} queue={quizQueue} label={`第 ${qIndex + 1} 题题目`} idleText="听题" />
+                )}
+              </div>
               {st.solved ? (
                 <span className="sci-status-ok">已通过 · 可以讲道理啦</span>
               ) : (

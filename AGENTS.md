@@ -26,6 +26,11 @@
 ### 路由、滚动与样式约束
 - `html, body, #root` 全局 `overflow: hidden`；科普页必须在 `.science-shell` 自建滚动容器（`position: fixed; inset: 0; overflow-y: auto`），切换 `:id` 时把容器 `scrollTop` 归零。
 - Esc 返回统一用 `src/utils/escape.ts` 的 `useEscapeLayer`，不要裸挂全局 keydown 抢 Esc。
+- 第 1 课双视角与防遮挡硬约束（2026-12 按用户反馈修复后确立）：
+  - `.sci-dual-grid--split` 在桌面和手机都默认 **左右两列同屏**（不能改回竖向堆叠导致看不到两个视角）；2D 图用矢量 SVG `widgets/SkyShadowDiagram.tsx`（宽版 560×304 / 手机紧凑版 180×262），文字与弧线分区放置禁止压字，注意浅亮地面上的字用深色 `c.text`。
+  - 时间控制条 `.sci-time-console` 放在实验台 `.sci-lab` 最上方并 `position: sticky`（桌面 `top: 69px`、窄屏 `top: 62px`），让滑块和两个视角始终同时可见；`.sci-mini-task` 小预测卡放在读数区下方，不夹在控制条上方。
+  - `id="sci-lab"` 挂在 `.sci-lab` 容器自身上并配 `scroll-margin-top`，不要挂在外层包含标题和卡片的 `<section>` 上（否则 `scrollIntoView` 后实验卡片下坠被推出一屏）。
+  - 知识卡/闯关「回实验找证据」等跳转必须调用 `src/utils/scienceScroll.ts` 的 `collapseNarrationDock()`，让悬浮字幕条自动进入紧凑模式，避免字幕条遮挡实验控件。
 - 科普样式集中在 `src/styles/science.css`（在 `main.tsx` 中于 `primitives.css` 之后引入），类名统一 `sci-` 前缀，避免与旧 CSS 冲突；图标用内联 SVG（项目未装 `lucide-react`），动效优先 CSS transition 与 `usePrefersReducedMotion`。
 
 ### 跨技术与性能约束（混用不同技术时必守）
@@ -52,6 +57,39 @@
 - **无惩罚、无沉迷诱导**：答错不扣血、不清空连击、不限时、无羞耻音效；提供阶梯提示与「回实验找证据」按钮，可无限重试；不做每日签到断档惩罚。
 - **无障碍与触控**：主操作按钮 ≥ 48×48px（关键 56px）；拖拽必须提供「点选 + 点击目标」替代与滑块 `－/＋` 步进按钮；`touch-action: none` 只加在画布交互区，不阻塞正文纵向滚动；正文手机 ≥ 16–18px、行高 ≥ 1.6。
 - 音频/旁白默认不自动外放（浏览器策略与安静环境要求），静音状态也能靠文字+图形完整学习；声音不作为唯一通关线索；动画遵守 `prefers-reduced-motion`；脉冲/爆炸闪光严禁每秒超过 3 次。
+
+### DeepSeek TTS 配音开发规范（以后做新课默认执行，不用用户再提醒）
+开发任何新科普课或修改已有课文案时，必须在同一轮默认完成：「编写分龄旁白文本 → `--dry-run` 预检 → 运行配音脚本补齐音频 → 接入朗读按钮与字幕播放器 → 实测浏览器真实播放」。详见 `科普专栏开发大纲.md` 配音章节。
+
+#### 1. 密钥与环境变量（硬红线）
+- 真实 Key 只放项目根目录 `.env.local`。`.gitignore` 已忽略 `.env`、`.env.*`、`*.local`，仅提交 `.env.example` 占位模板；改动后提交前确认 `git status` 不包含 `.env*`（`.env.example` 除外）。
+- 变量名优先读 **`TTS_API_KEY`**（本项目当前已配置的变量名），兼容 `DEEPSEEK_API_KEY`，或用脚本 `--key-env=变量名` 指定。**严禁加 `VITE_` 前缀**（会打包进公开前端 JS 泄露 key）。
+- AI 与脚本**禁止打印、读取展示或复制 `.env.local` 的值**（只允许检查文件存在或变量名列表），禁止把 key 写进源码、URL、manifest、日志；脚本报错文本必须对 key 做脱敏。每次生成后检查 `dist/` 不含密钥变量名或 `api.deepseek.com`。
+- 浏览器前端（运行时）**永不直接调用** `https://api.deepseek.com`，也不为此引入后端代理/OpenResty 反代改动；只播放构建时预生成好的静态 MP3。
+- 若 `.env.local` 权限过宽（如 root 属主 755），只提醒用户以 root 执行 `chmod 600 .env.local`，不要强行改文件内容。
+
+#### 2. DeepSeek TTS 接口事实（以官方文档 `https://api-docs.deepseek.com/zh-cn/guides/tts/` 为准）
+- 官方端点是 `POST https://api.deepseek.com/v1/tools/tts`（**不是** OpenAI 风格 `/v1/audio/speech`，后者多为第三方中转）。
+- 请求体：`{ text, voice_id, format: 'wav', filter_markdown: true }`；`text` 上限 10,000 计费字符。默认音色 **`stella`（女声海星，用户指定默认，无需每次询问挑音色）**，备选 `tide`（暗潮男声）。
+- 返回 `audio/wav` 流（PCM16），**不返回 MP3、不返回逐字时间戳、不支持服务端语速调节、不支持断点续传**；音频若提前断流必须视为失败（校验 RIFF/WAVE 头与 PCM 时长合理性，先写 `.tmp` 再原子改名）。
+- 计费：汉字算 2 计费字符，字母/数字/空格/标点算 1；刊例 ¥3/万计费字符（5 折期 ¥1.5）。并发上限 50，脚本默认并发 4（`TTS_CONCURRENCY` 限制 ≤10）。
+- 压缩用 `devDependencies` 里的纯 JS `@breezystack/lamejs`（LGPL-3.0，只在本地脚本引用，绝不 import 进 `src/` 前端代码）编码 64kbps 单声道 MP3 并做 RMS 响度归一化；不依赖服务器系统 `ffmpeg`，不改 apt 系统包。
+
+#### 3. 配音脚本与增量省钱规则
+- 脚本：`scripts/generate-science-audio.mjs`（Node 26 原生 fetch + `process.loadEnvFile('.env.local')`，不装 dotenv）。当前管理第 1 课 `day-and-night`；新课时把旁白集合加入脚本对应的课程导出函数与输出目录（脚本按课程参数化时保持同一约定）。
+- **必须先 `--dry-run` 预检**：确认段数、计费字符数和预计人民币费用再正式执行。脚本以 `narrationHash(text, voiceId)`（`src/data/scienceNarration.ts`）做增量缓存：**未改文案绝不重复扣费**，改一句只重合成一句。
+- 预算闸：默认单次上限 30,000 计费字符（约 ¥9 刊例，`TTS_MAX_BILLING_CHARS` 或 `--max-chars` 可调），超过立即中止；禁止无上限循环重试付费请求。
+- 错误处理：只对 `429 / 503 / 504` / 网络断流做指数退避重试（最多 4 次），`400`（空文本或 `Content Exists Risk` 审核）不重试。部分失败时成功片段照常写进清单，重跑只补失败/缺失片段；清理孤儿旧音频用 `--prune`。
+- 产物位置：`public/science-audio/<lessonSlug>/<可读ID>-<hash>.mp3`；清单：`src/data/scienceAudioManifest.ts`（自动生成勿手改，含 `src`、`duration`、`textHash`、`voiceId`）。前端校验 `textHash` 与当前旁白一致才播放，文案改了没重新生成时提示「配音待更新」，**绝不播放旧文案音频**。
+
+#### 4. 旁白文本与前端播放器规范
+- **旁白文本与屏幕文本分离**：统一经过 `src/data/scienceNarration.ts` 的 `toSpokenText()` 转换（`23.5°`→`23.5度`、`40°N`→`北纬40度`、`15°/小时`→`15度每小时`，公式句子替换为口语解释）；有新数学符号/公式时在转换表补映射，绝不让 TTS 念符号乱码。
+- 按「1–3 句一小段」拆 clip：播放器按段播放、按段高亮字幕，无需 API 时间戳即可精确对齐。每课默认配齐：`family`/`explore`/`researcher` 三模式的钩子、实验引导、知识卡正文，12+ 进阶补充段，术语解释，以及每道题「听题」题干。
+- 前端统一复用 `src/components/science/narration/` 的 `NarrationProvider`（已在 `ScienceShell` 挂载并按路由 `key` 重挂载）、`<NarrationButton>`、`<NarrationGuideBar>` 与底部 `NarrationDock`：
+  - **不要在页面根组件直接 `useNarration()`**（`timeupdate` 高频更新会带动整课重渲染）；需要订阅状态的小按钮用独立小组件调用 `useNarration()`，卡片高亮用 CSS `:has(.sci-narration-trigger.is-narrating)`。
+  - 全站单一 `<audio>` 元素，必须由用户点击手势触发，**绝不自动外放**；切路由、切 `ageMode` 或 `advanced` 自动暂停；卸载时 `pause()`、移除 `src`、停系统语音。
+  - 变速用 `audio.playbackRate` + `preservesPitch = true`（当前 0.9x / 1x / 1.15x 循环）；字幕框展示当前段完整文本并高亮当前卡。
+  - 系统语音兜底（`src/utils/speechManager.ts`）只在用户主动点「用系统临时语音读这段」时调用：它是全站**唯一**允许调 `speechSynthesis.cancel()` 的模块，≤80 字分句规避 Chrome 长 utterance 自停，无中文语音引擎时提示直接读文字。
 
 ## 本机直接部署到生产网站（不走 GitHub Actions）
 本机即运行 1Panel OpenResty 的服务器，站点 `https://twilightknight.space/` 的宿主机根目录为：
