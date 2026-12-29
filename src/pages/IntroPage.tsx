@@ -123,6 +123,20 @@ export default function IntroPage() {
                 <small className="intro-sub-note">给孩子的宇宙课</small>
               </Link>
             </div>
+            <Link
+              to="/earth"
+              className="intro-earth-btn"
+              aria-label="地球家园 · 火山喷发实时三维探索"
+              title="地球家园 · 火山喷发实时三维探索"
+            >
+              <span className="intro-earth-btn-text">
+                <span className="intro-earth-btn-title">地球家园 ↗</span>
+                <small className="intro-earth-btn-note">火山喷发 · 实时 3D 行星奇观</small>
+              </span>
+              <span className="intro-earth-btn-arrow" aria-hidden="true">
+                →
+              </span>
+            </Link>
           </div>
           <div className="intro-meta">
             8 大行星 + 1 矮行星 · 真实轨道周期比例 · 程序化生成贴图

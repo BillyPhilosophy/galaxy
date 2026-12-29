@@ -32,6 +32,17 @@ pnpm run lint                   # ESLint 检查
 | `/lab/galaxy-collision` | 银河系 × 仙女座引力推演（含未来假说、实验台、徽章解锁） |
 | `/science` | 儿童宇宙科普专栏目录（考察员证、年龄模式与 12+ 进阶标签、10 课大纲） |
 | `/science/:id` | 科普单课详情页（已上线第 1 课；未上线课程显示开发蓝图） |
+| `/earth` | 地球家园探索主页（首屏直出项目 01「火山喷发」实时 3D 体积模拟；极光与地磁、台风与洋流为后续规划项目） |
+
+## 地球家园（`/earth`）
+
+- 首页入口：`/` 保留左下 2×2 等宽子网格不动，在其下方新增全宽「地球家园 ↗ · 火山喷发 · 实时 3D 行星奇观」入口；`/earth` 页面与火山引擎均 `React.lazy` 懒加载，lil-gui 首次打开面板时再动态 import。
+- 火山场景（Three.js + WebGL2 + GLSL，零外部模型/贴图）：
+  - 代码内生成 64³ 平铺 3D Perlin/Worley 噪声纹理（`src/components/earth/volcano/noise.ts`）；FBM + Ridged 成层火山地形，玄武岩/氧化红褐/硫磺/火山灰材质分层，岩浆用 Worley 元胞暗壳裂缝 + 黑体辐射色温着色（HDR > 2 触发 Bloom）。
+  - 体积烟柱与贴地碎屑流：包围盒 Raymarching + Beer-Lambert 消光 + 5 步朝月光二次 Raymarch 自阴影 + 3 个消光 octave 多散射近似 + 火山口 1/d² 火光底部染色 + 火山闪电内部点光源 + IGN 抖动，读取 `DepthTexture` 精确截止采样距离，与山体交界无硬切边。
+  - GPU 粒子：火山弹（Instanced 弹道抛物线 + 黑体壳缝 + 解析带状拖尾 + 落点光脉冲）、3.2 万颗 Instanced 火星余烬、近/远双层环境落灰，顶点着色器解析计算、无每帧 CPU 对象更新；闪电采用 JS 中点位移 3D 分叉管线（80–150ms 闪烁衰减）。
+  - 渲染管线：HalfFloat HDR（含 `DepthTexture`）→ 体积合成 Pass → `UnrealBloomPass`（高阈值）→ 屏幕空间热浪扭曲 + 冲击波折射环 Pass → ACESFilmic `OutputPass`。
+- 交互：`OrbitControls` 自由环绕 + 自动电影运镜（`C` 切换，拖拽画面自动切自由模式）；lil-gui 面板（`G` 或按钮）：喷发强度、风速、火光强度、曝光、Bloom 阈值/强度、闪电开关；`Space` 主喷发、`L` 连环闪电、`H` 纯净画面、`Esc` 分层返回（面板/参数/纯净模式优先关闭，最后回首页）。常驻「示意比例，非真实大小/距离」提示与 FPS / draw calls 读数。
 
 ## 科普专栏开发大纲与进度
 

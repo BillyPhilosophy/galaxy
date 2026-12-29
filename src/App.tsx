@@ -13,6 +13,7 @@ import LabChapterPage from './pages/LabChapterPage'
 
 const ScienceHub = lazy(() => import('./pages/ScienceHub'))
 const ScienceLessonPage = lazy(() => import('./pages/ScienceLessonPage'))
+const EarthPage = lazy(() => import('./pages/EarthPage'))
 
 export default function App() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="/lab/:id" element={<LabChapterPage />} />
           <Route path="/science" element={<ScienceHub />} />
           <Route path="/science/:id" element={<ScienceLessonPage />} />
+          <Route path="/earth" element={<EarthPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
