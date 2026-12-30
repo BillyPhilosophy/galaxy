@@ -68,6 +68,85 @@ void main() {
 }
 `
 
+export const LAVA_GLOB_VERT = /* glsl */ `
+attribute vec3 aBOrigin;
+attribute vec3 aBVel;
+attribute vec4 aBData; // x: launch offset in period, y: flight lifetime, z: size, w: seed
+
+uniform float uCycleTime;
+uniform float uGlobPeriod;
+uniform float uGlobFrac;
+uniform float uGravity;
+uniform float uFountainPower;
+
+varying vec3 vLocalPos;
+varying vec3 vNormalW;
+varying float vLifeU;
+varying float vSeed;
+
+void main() {
+  float age = mod(uCycleTime - aBData.x + uGlobPeriod * 4.0, uGlobPeriod);
+  float gate = fract(aBData.w * 7.137);
+  if (age >= aBData.y || gate > uGlobFrac) {
+    gl_Position = vec4(4.0, 4.0, 4.0, 1.0);
+    vLocalPos = position;
+    vNormalW = vec3(0.0, 1.0, 0.0);
+    vLifeU = 1.0;
+    vSeed = aBData.w;
+    return;
+  }
+  float lifeU = clamp(age / max(aBData.y, 0.01), 0.0, 1.0);
+  vec3 center = aBOrigin + aBVel * age + vec3(0.0, -0.5 * uGravity * age * age, 0.0);
+  vec3 vel = aBVel + vec3(0.0, -uGravity * age, 0.0);
+  float spd = length(vel);
+  vec3 f = vel / max(spd, 1e-4);
+  vec3 upRef = abs(f.y) > 0.94 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+  vec3 rgt = normalize(cross(f, upRef));
+  vec3 up = cross(rgt, f);
+  mat3 basis = mat3(rgt, f, up);
+
+  float stretch = 1.15 + spd * 0.02 * (0.8 + 0.4 * aBData.w);
+  float radialShrink = 1.0 / sqrt(stretch);
+  float sz = aBData.z * (1.0 - 0.26 * lifeU);
+  vec3 scaleVec = vec3(sz * radialShrink, sz * stretch, sz * radialShrink);
+  vec3 local = basis * (position * scaleVec);
+
+  vLocalPos = position * 2.1 + vec3(aBData.w * 23.1);
+  vNormalW = normalize(mat3(modelMatrix) * (basis * (normal / scaleVec)));
+  vLifeU = lifeU;
+  vSeed = aBData.w;
+  gl_Position = projectionMatrix * viewMatrix * vec4(center + local, 1.0);
+}
+`
+
+export const LAVA_GLOB_FRAG = /* glsl */ `
+${NOISE_GLSL}
+
+uniform vec3 uMoonDir;
+uniform vec3 uMoonColor;
+uniform float uFountainPower;
+
+varying vec3 vLocalPos;
+varying vec3 vNormalW;
+varying float vLifeU;
+varying float vSeed;
+
+void main() {
+  vec4 n = noise4(vLocalPos * 0.55);
+  vec4 n2 = noise4(vLocalPos * 1.3 + 4.1);
+  float crustPattern = n.r * 0.62 + n2.r * 0.38;
+  float molten = smoothstep(0.48, 0.74, crustPattern + (1.0 - vLifeU) * 0.24 - vLifeU * 0.2);
+  float crack = 1.0 - smoothstep(0.006, 0.03, abs(crustPattern - 0.43));
+  float heat = clamp(max(molten, crack * 0.85) * (1.0 - 0.35 * vLifeU), 0.0, 1.0);
+  float temp = mix(1000.0, 1920.0, heat);
+  float power = mix(0.09, 3.4, pow(heat, 1.8)) * (0.85 + 0.25 * uFountainPower);
+  vec3 emission = blackbody(temp) * power;
+  float ndl = max(dot(normalize(vNormalW), uMoonDir), 0.0);
+  vec3 rock = vec3(0.05, 0.032, 0.028) * (uMoonColor * ndl * 0.8 + vec3(0.2, 0.15, 0.2));
+  gl_FragColor = vec4(rock + emission, 1.0);
+}
+`
+
 export const TRAIL_VERT = /* glsl */ `
 attribute vec3 aBOrigin;
 attribute vec3 aBVel;

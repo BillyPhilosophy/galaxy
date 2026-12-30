@@ -25,6 +25,9 @@ uniform vec3 uMoonColor;
 uniform vec3 uFirePos;
 uniform vec3 uFireColor;
 uniform float uFireIntensity;
+uniform vec3 uJetLightPos;
+uniform float uJetLightPower;
+uniform float uFountainHeight;
 uniform vec3 uLightningPos;
 uniform vec3 uLightningColor;
 uniform float uLightningPower;
@@ -99,21 +102,22 @@ void main() {
     float warp = (cell.r - 0.5) * 0.03;
 
     // Narrow glowing fissures between dark cooled crust plates
-    float crack = 1.0 - smoothstep(0.01, 0.052, edge + warp);
-    float fineCrack = (1.0 - smoothstep(0.008, 0.034, edge2)) * 0.2;
+    float crack = 1.0 - smoothstep(0.008, 0.038, edge + warp);
+    float fineCrack = (1.0 - smoothstep(0.006, 0.024, edge2)) * 0.18;
 
     // Occasional open molten vents near the crater where crust has ruptured
     float nearVent = clamp(1.0 - r / 230.0, 0.0, 1.0);
-    float pool = smoothstep(0.73, 0.86, noise4(vec3(sampleP * 0.85, 0.19)).r) * (0.25 + 0.75 * nearVent);
-    pool = max(pool, lakeFrac * smoothstep(0.62, 0.78, noise4(vec3(sampleP * 1.4 + uTime * 0.02, 0.52)).r) * 0.85);
+    float pool = smoothstep(0.75, 0.88, noise4(vec3(sampleP * 0.85, 0.19)).r) * (0.2 + 0.65 * nearVent);
+    pool = max(pool, lakeFrac * smoothstep(0.68, 0.84, noise4(vec3(sampleP * 1.4 + uTime * 0.02, 0.52)).r) * 0.62);
 
-    float heat = clamp(crack * 0.95 + fineCrack * 0.6 + pool * 1.2, 0.0, 1.0);
+    float heat = clamp(crack * 0.92 + fineCrack * 0.55 + pool, 0.0, 1.0);
     float marginCool = mix(0.15, 1.0, smoothstep(0.2, 0.8, lavaMask));
     heat *= marginCool;
 
-    float temp = mix(740.0, 1920.0, heat);
-    // Dark plates barely glow; cracks exceed HDR 2.0 for crisp bloom without fog
-    float power = mix(0.03, 3.8 + 0.9 * uFireIntensity, pow(heat, 1.4));
+    float temp = mix(700.0, 1840.0, heat);
+    // Dark plates barely glow; narrow cracks exceed HDR 2.0 for crisp bloom without white-out
+    float maxPow = mix(3.4 + 0.55 * uFireIntensity, 2.1 + 0.38 * uFireIntensity, lakeFrac);
+    float power = mix(0.025, maxPow, pow(heat, 1.5));
     vec3 lavaCol = blackbody(temp) * power + blackbody(980.0) * 0.035 * (1.0 - heat);
     lavaEmission = lavaCol * lavaMask;
   }
@@ -132,6 +136,21 @@ void main() {
   float fNdl = max(dot(Nb, normalize(toFire)), 0.1);
   color += albedo * uFireColor * uFireIntensity * fAtten * 11.0 * fNdl;
   color += albedo * uFireColor * uFireIntensity * exp(-max(wp.y - ${LAVA_Y.toFixed(1)}, 0.0) * 0.12) * craterZone * 0.45;
+
+  // Lava fountain segment light: line of molten liquid high above rim spills warm light onto outer slopes
+  vec3 segA = vec3(0.0, ${(LAVA_Y + 3).toFixed(1)}, 0.0);
+  vec3 segB = vec3(0.0, float(${LAVA_Y}) + uFountainHeight * 0.78, 0.0);
+  vec3 segDir = segB - segA;
+  float segT = clamp(dot(wp - segA, segDir) / max(dot(segDir, segDir), 1.0), 0.06, 1.0);
+  vec3 jetP = segA + segDir * segT;
+  vec3 toJet = jetP - wp;
+  float jd2 = dot(toJet, toJet);
+  vec3 jDir = toJet * inversesqrt(max(jd2, 1.0));
+  float jNdl = max((dot(Nb, jDir) + 0.22) / 1.22, 0.0);
+  float jAtten = 1.0 / (1.0 + jd2 * 0.00052);
+  vec3 jetTint = vec3(1.0, 0.22, 0.034);
+  color += albedo * jetTint * uJetLightPower * jAtten * jNdl * 11.0;
+  color += albedo * vec3(1.0, 0.23, 0.035) * uJetLightPower * exp(-max(wp.y - ${LAVA_Y.toFixed(1)}, 0.0) * 0.045) * exp(-r * r / 5600.0) * 0.42;
 
   // Lightning blue-violet flash on rock
   vec3 toL = uLightningPos - wp;

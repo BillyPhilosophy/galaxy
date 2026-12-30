@@ -17,6 +17,8 @@ import {
   BOMB_VERT,
   EMBER_FRAG,
   EMBER_VERT,
+  LAVA_GLOB_FRAG,
+  LAVA_GLOB_VERT,
   TRAIL_FRAG,
   TRAIL_VERT,
 } from './shaders/particleShaders'
@@ -39,6 +41,7 @@ export interface VolcanoParams {
   eruptionIntensity: number
   windSpeed: number
   fireIntensity: number
+  lavaFountain: number
   exposure: number
   bloomThreshold: number
   bloomStrength: number
@@ -52,6 +55,8 @@ const VENT_Y = LAVA_Y + 1
 const BOMB_COUNT = 150
 const TRAIL_SEGS = 12
 const EMBER_COUNT = 32000
+const GLOB_COUNT = 760
+const GLOB_PERIOD = 4.4
 
 export const PHASE_LABELS: Record<PhaseKey, string> = {
   calm: '平静蒸汽',
@@ -136,6 +141,7 @@ export class VolcanoEngine {
     eruptionIntensity: 1.0,
     windSpeed: 18,
     fireIntensity: 1.0,
+    lavaFountain: 1.0,
     exposure: 1.0,
     bloomThreshold: 1.45,
     bloomStrength: 0.38,
@@ -269,6 +275,12 @@ export class VolcanoEngine {
       uJetPower: { value: 1.2 },
       uSteamMix: { value: 0.1 },
       uFlowIntensity: { value: 1.0 },
+      uFountainPower: { value: 1.0 },
+      uFountainHeight: { value: 55.0 },
+      uJetLightPos: { value: new THREE.Vector3(0, LAVA_Y + 24, 0) },
+      uJetLightPower: { value: 1.0 },
+      uGlobPeriod: { value: GLOB_PERIOD },
+      uGlobFrac: { value: 1.0 },
       uVolMin: { value: new THREE.Vector3(-340, 86, -340) },
       uVolMax: { value: new THREE.Vector3(340, 720, 340) },
       uGravity: { value: GRAVITY },
@@ -307,6 +319,9 @@ export class VolcanoEngine {
         uFirePos: this.u.uFirePos,
         uFireColor: this.u.uFireColor,
         uFireIntensity: this.u.uFireIntensity,
+        uJetLightPos: this.u.uJetLightPos,
+        uJetLightPower: this.u.uJetLightPower,
+        uFountainHeight: this.u.uFountainHeight,
         uLightningPos: this.u.uLightningPos,
         uLightningColor: this.u.uLightningColor,
         uLightningPower: this.u.uLightningPower,
@@ -319,6 +334,7 @@ export class VolcanoEngine {
     this.scene.add(terrainMesh)
 
     this.buildBombs()
+    this.buildLavaGlobs()
     this.buildEmbers()
     this.buildAsh()
 
@@ -615,6 +631,73 @@ export class VolcanoEngine {
     quad.dispose()
   }
 
+  private buildLavaGlobs() {
+    const rng = createRng(7309)
+    const base = new THREE.IcosahedronGeometry(1, 1)
+
+    const instGeo = new THREE.InstancedBufferGeometry()
+    instGeo.index = base.index
+    instGeo.setAttribute('position', base.attributes.position)
+    instGeo.setAttribute('normal', base.attributes.normal)
+    instGeo.instanceCount = GLOB_COUNT
+
+    const origins = new Float32Array(GLOB_COUNT * 3)
+    const vels = new Float32Array(GLOB_COUNT * 3)
+    const data = new Float32Array(GLOB_COUNT * 4)
+
+    for (let i = 0; i < GLOB_COUNT; i++) {
+      const az = rng() * Math.PI * 2
+      const spawnR = Math.sqrt(rng()) * 9.0
+      const origin = new THREE.Vector3(Math.cos(az) * spawnR, LAVA_Y + 1.5, Math.sin(az) * spawnR)
+      // Mix low skirt sprays with tall fountain ligaments
+      const tall = rng() < 0.58
+      const apexH = tall ? 44 + rng() * 64 : 16 + rng() * 30
+      const vy = Math.sqrt(2 * GRAVITY * apexH)
+      const vh = tall ? 9 + rng() * 26 : 8 + rng() * 22
+      const vel = new THREE.Vector3(Math.cos(az) * vh, vy, Math.sin(az) * vh)
+      const size = tall ? 0.32 + rng() * 0.46 : 0.28 + rng() * 0.34
+      const offset = rng() * GLOB_PERIOD
+
+      let tImpact = GLOB_PERIOD * 0.98
+      for (let t = 0.12; t < GLOB_PERIOD * 0.98; t += 0.04) {
+        const x = origin.x + vel.x * t
+        const y = origin.y + vel.y * t - 0.5 * GRAVITY * t * t
+        const z = origin.z + vel.z * t
+        if (y <= terrainHeight(x, z) + size * 0.6) {
+          tImpact = t
+          break
+        }
+      }
+
+      origins.set([origin.x, origin.y, origin.z], i * 3)
+      vels.set([vel.x, vel.y, vel.z], i * 3)
+      data.set([offset, tImpact, size, rng()], i * 4)
+    }
+
+    instGeo.setAttribute('aBOrigin', new THREE.InstancedBufferAttribute(origins, 3))
+    instGeo.setAttribute('aBVel', new THREE.InstancedBufferAttribute(vels, 3))
+    instGeo.setAttribute('aBData', new THREE.InstancedBufferAttribute(data, 4))
+
+    const mat = new THREE.ShaderMaterial({
+      uniforms: {
+        uNoise: this.u.uNoise,
+        uCycleTime: this.u.uCycleTime,
+        uGlobPeriod: this.u.uGlobPeriod,
+        uGlobFrac: this.u.uGlobFrac,
+        uGravity: this.u.uGravity,
+        uFountainPower: this.u.uFountainPower,
+        uMoonDir: this.u.uMoonDir,
+        uMoonColor: this.u.uMoonColor,
+      },
+      vertexShader: LAVA_GLOB_VERT,
+      fragmentShader: LAVA_GLOB_FRAG,
+    })
+    const mesh = new THREE.Mesh(instGeo, mat)
+    mesh.frustumCulled = false
+    this.scene.add(mesh)
+    base.dispose()
+  }
+
   private buildEmbers() {
     const geo = new THREE.InstancedBufferGeometry()
     const quad = new THREE.PlaneGeometry(1, 1)
@@ -802,7 +885,7 @@ export class VolcanoEngine {
   setCameraPreset(key: CameraPresetKey, instant = false) {
     const presets: Record<CameraPresetKey, { pos: [number, number, number]; target: [number, number, number] }> = {
       wide: { pos: [310, 205, 653], target: [-70, 210, 43] },
-      crater: { pos: [92, 250, 126], target: [-12, 149, 6] },
+      crater: { pos: [108, 262, 146], target: [-8, 168, 4] },
       flank: { pos: [242, 126, 318], target: [-14, 96, 10] },
       skyward: { pos: [-245, 118, 410], target: [-10, 280, 0] },
     }
@@ -883,6 +966,7 @@ export class VolcanoEngine {
     gui.add(params, 'eruptionIntensity', 0.2, 2.2, 0.01).name('喷发强度')
     gui.add(params, 'windSpeed', 0, 45, 0.5).name('风速 (m/s)')
     gui.add(params, 'fireIntensity', 0, 3.5, 0.05).name('火光强度')
+    gui.add(params, 'lavaFountain', 0, 2.0, 0.05).name('熔岩喷泉强度')
     gui
       .add(params, 'exposure', 0.3, 2.4, 0.01)
       .name('曝光')
@@ -1027,6 +1111,18 @@ export class VolcanoEngine {
     this.u.uFlowIntensity.value = env.flow * Math.max(0, intensity)
     const fireI = env.fire * this.params.fireIntensity
     this.u.uFireIntensity.value = fireI
+
+    // Lava fountain height, volumetric power, elevated segment lighting and ballistic droplet density
+    const fountainScale = this.params.lavaFountain
+    const fH = (14 + 50 * env.jet) * fountainScale * (0.5 + 0.5 * intensity)
+    this.u.uFountainHeight.value = fH
+    this.u.uFountainPower.value = Math.pow(env.jet * 0.72, 1.35) * Math.min(1.6, fountainScale) * (0.55 + 0.45 * intensity)
+    ;(this.u.uJetLightPos.value as THREE.Vector3).set(0, LAVA_Y + 4 + fH * 0.34, 0)
+    const flicker = 1 + 0.07 * Math.sin(this.simTime * 7.1) + 0.05 * Math.sin(this.simTime * 11.3 + 0.8)
+    this.u.uJetLightPower.value =
+      Math.min(3.4, env.fire * 0.88) * this.params.fireIntensity * flicker * Math.min(1.3, 0.4 + 0.6 * fountainScale)
+    this.u.uGlobFrac.value = Math.min(1, Math.max(0, (env.jet - 0.45) * 0.95 * intensity * fountainScale))
+
     this.u.uEmberAmount.value = Math.min(1.4, env.ember * intensity)
     this.u.uEruption.value = Math.min(1.8, env.plume * intensity * 0.75)
     this.u.uBombFrac.value = Math.min(1.0, env.bombFrac * (0.5 + 0.5 * intensity))
